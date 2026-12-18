@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ripasso Smart</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f5f7ff;font-family:system-ui,-apple-system,sans-serif}
+header{padding:25px 20px;background:#151d32;border-bottom:1px solid #29334b}
+header h1{margin:0;font-size:27px}
+header p{color:#9ba9c4;margin:5px 0}
+main{max-width:650px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat,.panel{background:#171f33;border:1px solid #29344d;border-radius:16px;padding:17px}
+.stat strong{display:block;font-size:25px;color:#83a8ff}
+.stat span{font-size:12px;color:#a8b4ca}
+nav{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}
+nav button,.action{border:0;border-radius:12px;padding:12px 16px;background:#28344f;color:white;font-size:14px}
+nav button.active,.primary{background:#537df5;color:white}
+.panel{margin-bottom:15px}
+h2{font-size:21px;margin-top:0}
+.muted{color:#a8b4ca}
+.question{font-size:19px;line-height:1.5;margin:20px 0}
+.answer{display:block;width:100%;text-align:left;padding:14px;margin:9px 0;border:1px solid #35425e;border-radius:12px;background:#202b42;color:white;font-size:15px}
+.answer:disabled{opacity:1}
+.answer.correct{border-color:#39c98a;background:#123d34}
+.answer.wrong{border-color:#ff6575;background:#48212c}
+.action{cursor:pointer;margin:5px 5px 5px 0}
+.action:disabled{opacity:.4}
+input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #35425e;background:#10182a;color:white;margin:8px 0;font:inherit}
+.progress{height:9px;background:#303c55;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#6e94ff;width:0;transition:.3s}
+.hidden{display:none}
+.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;padding:25px;cursor:pointer}
+footer{text-align:center;color:#73819b;font-size:12px;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ Ripasso Smart</h1>
+<p>Studia meglio. Ricorda di più.</p>
+</header>
+
+<main>
+<div class="stats">
+<div class="stat"><strong id="points">0</strong><span>Punti</span></div>
+<div class="stat"><strong id="done">0</strong><span>Risposte</span></div>
+<div class="stat"><strong id="streak">0</strong><span>Corrette</span></div>
+</div>
+
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('quiz',this)">Quiz</button>
+<button onclick="show('cards',this)">Flashcard</button>
+<button onclick="show('create',this)">Crea</button>
+</nav>
+
+<section id="home">
+<div class="panel">
+<h2>Benvenuto!</h2>
+<p class="muted">Allenati con domande, verifica quello che sai e migliora i tuoi risultati.</p>
+<div class="progress"><div id="bar"></div></div>
+<p class="muted" id="progressText">Inizia il tuo primo quiz!</p>
+<button class="action primary" onclick="show('quiz',document.querySelectorAll('nav button')[1])">Inizia a studiare →</button>
+</div>
+<div class="panel">
+<h2>Il tuo metodo</h2>
+<p>01 — Rispondi alle domande.</p>
+<p>02 — Controlla gli errori.</p>
+<p>03 — Ripeti le flashcard.</p>
+<p>04 — Migliora il punteggio.</p>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="panel">
+<p class="muted" id="number">Domanda 1</p>
+<div class="progress"><div id="quizbar"></div></div>
+<h2 id="question">Caricamento...</h2>
+<div id="answers"></div>
+<p id="feedback" class="muted"></p>
+<button id="next" class="action primary hidden" onclick="nextQuestion()">Prossima domanda →</button>
+</div>
+</section>
+
+<section id="cards" class="hidden">
+<div class="panel">
+<h2>Flashcard</h2>
+<p class="muted">Tocca la carta per scoprire la risposta.</p>
+<div class="flash" id="flash" onclick="flipCard()">Caricamento...</div>
+<button class="action" onclick="previousCard()">← Indietro</button>
+<button class="action primary" onclick="nextCard()">Avanti →</button>
+<p class="muted" id="cardNumber"></p>
+</div>
+</section>
+
+<section id="create" class="hidden">
+<div class="panel">
+<h2>Crea le tue domande</h2>
+<p class="muted">Aggiungi contenuti per allenarti.</p>
+<input id="newQ" placeholder="Scrivi la domanda">
+<input id="a1" placeholder="Risposta corretta">
+<input id="a2" placeholder="Risposta sbagliata 1">
+<input id="a3" placeholder="Risposta sbagliata 2">
+<textarea id="explanation" placeholder="Spiegazione della risposta (facoltativa)"></textarea>
+<button class="action primary" onclick="addQuestion()">Salva domanda</button>
+<p id="createFeedback" class="muted"></p>
+</div>
+</section>
+</main>
+<footer>RIPASSO SMART · Progetto open source</footer>
+
+<script>
+const defaults=[
+{q:"Qual è la funzione principale della membrana basale?",a:["Sostenere e ancorare gli epiteli","Produrre globuli rossi","Trasportare ossigeno"],c:0,e:"La membrana basale sostiene e ancora l'epitelio al tessuto sottostante."},
+{q:"Dove si trova la membrana basale?",a:["Tra epitelio e tessuto connettivo","Dentro il nucleo","Nel sangue"],c:0,e:"Si trova alla base degli epiteli, a contatto con il tessuto connettivo."},
+{q:"Quale struttura contiene il DNA?",a:["Nucleo","Membrana plasmatica","Ribosoma"],c:0,e:"Il nucleo contiene la maggior parte del DNA della cellula."},
+{q:"Qual è la funzione dei mitocondri?",a:["Produrre energia sotto forma di ATP","Produrre anticorpi","Digerire il DNA"],c:0,e:"I mitocondri producono gran parte dell'ATP cellulare."},
+{q:"Quale tessuto riveste superfici e cavità?",a:["Tessuto epiteliale","Tessuto muscolare","Tessuto nervoso"],c:0,e:"Il tessuto epiteliale riveste superfici esterne e cavità interne."}
+];
+
+let questions=JSON.parse(localStorage.getItem("rs_questions")||"null")||defaults;
+let points=Number(localStorage.getItem("rs_points")||0);
+let done=Number(localStorage.getItem("rs_done")||0);
+let streak=Number(localStorage.getItem("rs_streak")||0);
+let index=0,answered=false,cardIndex=0,flipped=false;
+
+function save(){
+localStorage.setItem("rs_questions",JSON.stringify(questions));
+localStorage.setItem("rs_points",points);
+localStorage.setItem("rs_done",done);
+localStorage.setItem("rs_streak",streak);
+updateStats();
+}
+function updateStats(){
+document.getElementById("points").textContent=points;
+document.getElementById("done").textContent=done;
+document.getElementById("streak").textContent=streak;
+document.getElementById("bar").style.width=Math.min(100,done*10)+"%";
+document.getElementById("progressText").textContent=done+" risposte completate";
+}
+function show(id,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+if(id==="quiz")renderQuestion();
+if(id==="cards")renderCard();
+}
+function renderQuestion(){
+if(index>=questions.length)index=0;
+answered=false;
+let q=questions[index];
+document.getElementById("number").textContent="Domanda "+(index+1)+" di "+questions.length;
+document.getElementById("quizbar").style.width=((index+1)/questions.length*100)+"%";
+document.getElementById("question").textContent=q.q;
+document.getElementById("feedback").textContent="";
+document.getElementById("next").classList.add("hidden");
+let area=document.getElementById("answers");
+area.innerHTML="";
+q.a.forEach((answer,i)=>{
+let b=document.createElement("button");
+b.className="answer";
+b.textContent=answer;
+b.onclick=()=>checkAnswer(i,b);
+area.appendChild(b);
+});
+}
+function checkAnswer(i,button){
+if(answered)return;
+answered=true;
+let q=questions[index];
+let buttons=document.querySelectorAll(".answer");
+buttons.forEach((b,j)=>{
+b.disabled=true;
+if(j===q.c)b.classList.add("correct");
+});
+if(i===q.c){
+points+=10;streak++;
+document.getElementById("feedback").textContent="Corretto! +10 punti. "+(q.e||"");
+}else{
+streak=0;
+button.classList.add("wrong");
+document.getElementById("feedback").textContent="Non corretto. "+(q.e||"");
+}
+done++;
+save();
+document.getElementById("next").classList.remove("hidden");
+}
+function nextQuestion(){
+index=(index+1)%questions.length;
+renderQuestion();
+}
+function renderCard(){
+let q=questions[cardIndex];
+flipped=false;
+document.getElementById("flash").textContent=q.q;
+document.getElementById("cardNumber").textContent="Carta "+(cardIndex+1)+" di "+questions.length;
+}
+function flipCard(){
+let q=questions[cardIndex];
+flipped=!flipped;
+document.getElementById("flash").textContent=flipped?q.a[q.c]:q.q;
+}
+function nextCard(){
+cardIndex=(cardIndex+1)%questions.length;
+renderCard();
+}
+function previousCard(){
+cardIndex=(cardIndex-1+questions.length)%questions.length;
+renderCard();
+}
+function addQuestion(){
+let q=document.getElementById("newQ").value.trim();
+let a1=document.getElementById("a1").value.trim();
+let a2=document.getElementById("a2").value.trim();
+let a3=document.getElementById("a3").value.trim();
+let e=document.getElementById("explanation").value.trim();
+if(!q||!a1||!a2||!a3){
+document.getElementById("createFeedback").textContent="Compila tutti i campi delle domande e risposte.";
+return;
+}
+questions.push({q,a:[a1,a2,a3],c:0,e});
+save();
+["newQ","a1","a2","a3","explanation"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("createFeedback").textContent="Domanda salvata correttamente!";
+}
+updateStats();
+renderQuestion();
+</script>
+</body>
+</html>
