@@ -3,232 +3,353 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ripasso Smart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Ripasso Smart 2.0</title>
 <style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--panel2:#202c45;--line:#30405f;--text:#f4f6ff;--muted:#a9b5cc;--blue:#6d91ff;--green:#42d39a;--red:#ff7182}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f7ff;font-family:system-ui,-apple-system,sans-serif}
-header{padding:25px 20px;background:#151d32;border-bottom:1px solid #29334b}
-header h1{margin:0;font-size:27px}
-header p{color:#9ba9c4;margin:5px 0}
-main{max-width:650px;margin:auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat,.panel{background:#171f33;border:1px solid #29344d;border-radius:16px;padding:17px}
-.stat strong{display:block;font-size:25px;color:#83a8ff}
-.stat span{font-size:12px;color:#a8b4ca}
-nav{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}
-nav button,.action{border:0;border-radius:12px;padding:12px 16px;background:#28344f;color:white;font-size:14px}
-nav button.active,.primary{background:#537df5;color:white}
-.panel{margin-bottom:15px}
-h2{font-size:21px;margin-top:0}
-.muted{color:#a8b4ca}
-.question{font-size:19px;line-height:1.5;margin:20px 0}
-.answer{display:block;width:100%;text-align:left;padding:14px;margin:9px 0;border:1px solid #35425e;border-radius:12px;background:#202b42;color:white;font-size:15px}
-.answer:disabled{opacity:1}
-.answer.correct{border-color:#39c98a;background:#123d34}
-.answer.wrong{border-color:#ff6575;background:#48212c}
-.action{cursor:pointer;margin:5px 5px 5px 0}
-.action:disabled{opacity:.4}
-input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #35425e;background:#10182a;color:white;margin:8px 0;font:inherit}
-.progress{height:9px;background:#303c55;border-radius:10px;overflow:hidden;margin:12px 0}
-.progress div{height:100%;background:#6e94ff;width:0;transition:.3s}
-.hidden{display:none}
-.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;padding:25px;cursor:pointer}
-footer{text-align:center;color:#73819b;font-size:12px;padding:30px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#18294a,#11182b);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:26px}
+header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}
+.stat strong{display:block;font-size:24px;color:#91adff}
+.stat span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;margin:17px 0;padding-bottom:3px}
+nav button,.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--panel2);color:var(--text);font:inherit;white-space:nowrap}
+nav button.active,.primary{background:var(--blue);color:#071126;font-weight:700}
+.panel{margin:12px 0}
+.muted{color:var(--muted)}
+h2{font-size:20px;margin:0 0 12px}
+input,textarea,select{width:100%;margin:7px 0;padding:13px;border:1px solid var(--line);border-radius:11px;background:#0e1729;color:var(--text);font:inherit}
+textarea{min-height:145px;resize:vertical}
+.btn{cursor:pointer;margin:5px 5px 5px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choice{width:100%;text-align:left;padding:13px;margin:6px 0;border:1px solid var(--line);border-radius:11px;background:#202c45;color:white;font:inherit}
+.choice:disabled{opacity:1}
+.good{border-color:var(--green);background:#123a32}
+.bad{border-color:var(--red);background:#43232c}
+.hidden{display:none!important}
+.bar{height:9px;background:#2c3953;border-radius:9px;overflow:hidden;margin:10px 0}
+.bar>div{height:100%;background:var(--blue);width:0}
+.flash{min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;font-size:20px;cursor:pointer;background:#202c45;border-radius:12px}
+.small{font-size:13px}
+footer{text-align:center;color:#71809b;padding:25px;font-size:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.stat strong{font-size:21px}}
 </style>
 </head>
 <body>
 <header>
-<h1>✦ Ripasso Smart</h1>
-<p>Studia meglio. Ricorda di più.</p>
+<h1>✦ Ripasso Smart <span style="font-size:13px;color:#a9b5cc">2.0</span></h1>
+<p>Appunti dentro. Ripasso intelligente fuori.</p>
 </header>
-
 <main>
 <div class="stats">
-<div class="stat"><strong id="points">0</strong><span>Punti</span></div>
-<div class="stat"><strong id="done">0</strong><span>Risposte</span></div>
-<div class="stat"><strong id="streak">0</strong><span>Corrette</span></div>
+<div class="stat"><strong id="xp">0</strong><span>XP totali</span></div>
+<div class="stat"><strong id="level">1</strong><span>Livello</span></div>
+<div class="stat"><strong id="correctTotal">0</strong><span>Risposte corrette</span></div>
 </div>
+<div class="bar"><div id="levelBar"></div></div>
+<p class="muted small" id="levelText">0 / 100 XP al prossimo livello</p>
 
 <nav>
-<button class="active" onclick="show('home',this)">Home</button>
-<button onclick="show('quiz',this)">Quiz</button>
-<button onclick="show('cards',this)">Flashcard</button>
-<button onclick="show('create',this)">Crea</button>
+<button class="active" data-tab="home">Home</button>
+<button data-tab="notes">I miei appunti</button>
+<button data-tab="quiz">Quiz</button>
+<button data-tab="cards">Flashcard</button>
 </nav>
 
 <section id="home">
 <div class="panel">
-<h2>Benvenuto!</h2>
-<p class="muted">Allenati con domande, verifica quello che sai e migliora i tuoi risultati.</p>
-<div class="progress"><div id="bar"></div></div>
-<p class="muted" id="progressText">Inizia il tuo primo quiz!</p>
-<button class="action primary" onclick="show('quiz',document.querySelectorAll('nav button')[1])">Inizia a studiare →</button>
+<h2>Il tuo studio</h2>
+<p class="muted">Importa un PDF o incolla gli appunti. Ripasso Smart creerà domande e flashcard dal testo.</p>
+<button class="btn primary" data-go="notes">Importa appunti</button>
+</div>
+<div class="grid">
+<div class="panel">
+<h2>Quiz</h2>
+<p class="muted small">Verifica quello che ricordi con domande generate dai tuoi appunti.</p>
+<button class="btn" data-go="quiz">Inizia quiz</button>
 </div>
 <div class="panel">
-<h2>Il tuo metodo</h2>
-<p>01 — Rispondi alle domande.</p>
-<p>02 — Controlla gli errori.</p>
-<p>03 — Ripeti le flashcard.</p>
-<p>04 — Migliora il punteggio.</p>
+<h2>Flashcard</h2>
+<p class="muted small">Ripassa i concetti chiave una carta alla volta.</p>
+<button class="btn" data-go="cards">Apri carte</button>
+</div>
+</div>
+<div class="panel">
+<h2>Come funziona</h2>
+<p class="muted small">1. Incolla il testo o importa un PDF.<br>2. Premi “Crea esercizi”.<br>3. Rispondi e guadagna XP.<br>4. I tuoi dati restano salvati su questo dispositivo.</p>
+</div>
+</section>
+
+<section id="notes" class="hidden">
+<div class="panel">
+<h2>Carica un PDF</h2>
+<input id="pdfFile" type="file" accept="application/pdf">
+<p class="muted small" id="pdfStatus">Il testo del PDF viene estratto nel browser. I PDF scansiti come immagini potrebbero non essere leggibili.</p>
+</div>
+<div class="panel">
+<h2>Oppure incolla gli appunti</h2>
+<textarea id="notesText" placeholder="Incolla qui il testo dei tuoi appunti..."></textarea>
+<button class="btn primary" id="generate">Crea esercizi dagli appunti</button>
+<button class="btn" id="saveNotes">Salva appunti</button>
+<p id="notesStatus" class="muted small"></p>
+</div>
+<div class="panel">
+<h2>Contenuto salvato</h2>
+<p id="savedInfo" class="muted small">Nessun appunto salvato.</p>
 </div>
 </section>
 
 <section id="quiz" class="hidden">
 <div class="panel">
-<p class="muted" id="number">Domanda 1</p>
-<div class="progress"><div id="quizbar"></div></div>
-<h2 id="question">Caricamento...</h2>
+<div class="muted small" id="qCount">Domanda 0</div>
+<div class="bar"><div id="quizBar"></div></div>
+<h2 id="question">Prima importa i tuoi appunti.</h2>
 <div id="answers"></div>
 <p id="feedback" class="muted"></p>
-<button id="next" class="action primary hidden" onclick="nextQuestion()">Prossima domanda →</button>
+<button id="nextQ" class="btn primary hidden">Prossima domanda</button>
+<button id="restart" class="btn hidden">Ricomincia</button>
 </div>
 </section>
 
 <section id="cards" class="hidden">
 <div class="panel">
 <h2>Flashcard</h2>
-<p class="muted">Tocca la carta per scoprire la risposta.</p>
-<div class="flash" id="flash" onclick="flipCard()">Caricamento...</div>
-<button class="action" onclick="previousCard()">← Indietro</button>
-<button class="action primary" onclick="nextCard()">Avanti →</button>
-<p class="muted" id="cardNumber"></p>
-</div>
-</section>
-
-<section id="create" class="hidden">
-<div class="panel">
-<h2>Crea le tue domande</h2>
-<p class="muted">Aggiungi contenuti per allenarti.</p>
-<input id="newQ" placeholder="Scrivi la domanda">
-<input id="a1" placeholder="Risposta corretta">
-<input id="a2" placeholder="Risposta sbagliata 1">
-<input id="a3" placeholder="Risposta sbagliata 2">
-<textarea id="explanation" placeholder="Spiegazione della risposta (facoltativa)"></textarea>
-<button class="action primary" onclick="addQuestion()">Salva domanda</button>
-<p id="createFeedback" class="muted"></p>
+<p class="muted small">Tocca la carta per girarla.</p>
+<div id="flash" class="flash">Prima crea gli esercizi dai tuoi appunti.</div>
+<p id="cardCount" class="muted small"></p>
+<button class="btn" id="prevCard">← Indietro</button>
+<button class="btn primary" id="nextCard">Avanti →</button>
 </div>
 </section>
 </main>
-<footer>RIPASSO SMART · Progetto open source</footer>
+<footer>Ripasso Smart 2.0 · Open source · I dati restano sul tuo dispositivo</footer>
 
 <script>
-const defaults=[
-{q:"Qual è la funzione principale della membrana basale?",a:["Sostenere e ancorare gli epiteli","Produrre globuli rossi","Trasportare ossigeno"],c:0,e:"La membrana basale sostiene e ancora l'epitelio al tessuto sottostante."},
-{q:"Dove si trova la membrana basale?",a:["Tra epitelio e tessuto connettivo","Dentro il nucleo","Nel sangue"],c:0,e:"Si trova alla base degli epiteli, a contatto con il tessuto connettivo."},
-{q:"Quale struttura contiene il DNA?",a:["Nucleo","Membrana plasmatica","Ribosoma"],c:0,e:"Il nucleo contiene la maggior parte del DNA della cellula."},
-{q:"Qual è la funzione dei mitocondri?",a:["Produrre energia sotto forma di ATP","Produrre anticorpi","Digerire il DNA"],c:0,e:"I mitocondri producono gran parte dell'ATP cellulare."},
-{q:"Quale tessuto riveste superfici e cavità?",a:["Tessuto epiteliale","Tessuto muscolare","Tessuto nervoso"],c:0,e:"Il tessuto epiteliale riveste superfici esterne e cavità interne."}
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('rs2_data')||'{}');
+let questions=data.questions||[];
+let notes=data.notes||'';
+let xp=Number(data.xp||0);
+let correctTotal=Number(data.correctTotal||0);
+let qi=0,ci=0,answered=false,flipped=false,sessionCorrect=0;
+
+$('notesText').value=notes;
+
+function persist(){
+data={questions,notes:$('notesText').value,xp,correctTotal};
+localStorage.setItem('rs2_data',JSON.stringify(data));
+stats();
+$('savedInfo').textContent=notes?notes.length+' caratteri di appunti salvati · '+questions.length+' domande create':'Nessun appunto salvato.';
+}
+
+function stats(){
+let level=Math.floor(xp/100)+1;
+let within=xp%100;
+$('xp').textContent=xp;
+$('level').textContent=level;
+$('correctTotal').textContent=correctTotal;
+$('levelBar').style.width=within+'%';
+$('levelText').textContent=within+' / 100 XP al prossimo livello';
+}
+
+function tab(name){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+$(name).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+if(name==='quiz')renderQ();
+if(name==='cards')renderCard();
+}
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+
+$('saveNotes').onclick=()=>{
+notes=$('notesText').value.trim();
+persist();
+$('notesStatus').textContent='Appunti salvati su questo dispositivo.';
+};
+
+function makeQuestions(text){
+let sentences=text.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>35&&s.length<350);
+let made=[];
+for(let s of sentences){
+let words=s.split(/\s+/);
+if(words.length<7)continue;
+let key=words.slice(0,Math.min(5,Math.ceil(words.length*.35))).join(' ');
+let answer=s;
+let question='Quale affermazione descrive correttamente questo concetto?';
+let distractors=[
+'È un processo che avviene esclusivamente all’esterno della cellula.',
+'Non ha una funzione specifica nell’organismo.',
+'È una struttura presente soltanto nel sistema nervoso.'
 ];
-
-let questions=JSON.parse(localStorage.getItem("rs_questions")||"null")||defaults;
-let points=Number(localStorage.getItem("rs_points")||0);
-let done=Number(localStorage.getItem("rs_done")||0);
-let streak=Number(localStorage.getItem("rs_streak")||0);
-let index=0,answered=false,cardIndex=0,flipped=false;
-
-function save(){
-localStorage.setItem("rs_questions",JSON.stringify(questions));
-localStorage.setItem("rs_points",points);
-localStorage.setItem("rs_done",done);
-localStorage.setItem("rs_streak",streak);
-updateStats();
-}
-function updateStats(){
-document.getElementById("points").textContent=points;
-document.getElementById("done").textContent=done;
-document.getElementById("streak").textContent=streak;
-document.getElementById("bar").style.width=Math.min(100,done*10)+"%";
-document.getElementById("progressText").textContent=done+" risposte completate";
-}
-function show(id,button){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-if(button)button.classList.add("active");
-if(id==="quiz")renderQuestion();
-if(id==="cards")renderCard();
-}
-function renderQuestion(){
-if(index>=questions.length)index=0;
-answered=false;
-let q=questions[index];
-document.getElementById("number").textContent="Domanda "+(index+1)+" di "+questions.length;
-document.getElementById("quizbar").style.width=((index+1)/questions.length*100)+"%";
-document.getElementById("question").textContent=q.q;
-document.getElementById("feedback").textContent="";
-document.getElementById("next").classList.add("hidden");
-let area=document.getElementById("answers");
-area.innerHTML="";
-q.a.forEach((answer,i)=>{
-let b=document.createElement("button");
-b.className="answer";
-b.textContent=answer;
-b.onclick=()=>checkAnswer(i,b);
-area.appendChild(b);
+made.push({
+q:question+'\n\nConcetto: '+key+'…',
+a:[answer,...distractors],
+c:0,
+explain:'Risposta ricavata dagli appunti: '+answer,
+front:'Spiega: '+key+'…',
+back:answer
 });
+if(made.length>=30)break;
 }
-function checkAnswer(i,button){
-if(answered)return;
-answered=true;
-let q=questions[index];
-let buttons=document.querySelectorAll(".answer");
-buttons.forEach((b,j)=>{
-b.disabled=true;
-if(j===q.c)b.classList.add("correct");
-});
-if(i===q.c){
-points+=10;streak++;
-document.getElementById("feedback").textContent="Corretto! +10 punti. "+(q.e||"");
-}else{
-streak=0;
-button.classList.add("wrong");
-document.getElementById("feedback").textContent="Non corretto. "+(q.e||"");
+return made;
 }
-done++;
-save();
-document.getElementById("next").classList.remove("hidden");
-}
-function nextQuestion(){
-index=(index+1)%questions.length;
-renderQuestion();
-}
-function renderCard(){
-let q=questions[cardIndex];
-flipped=false;
-document.getElementById("flash").textContent=q.q;
-document.getElementById("cardNumber").textContent="Carta "+(cardIndex+1)+" di "+questions.length;
-}
-function flipCard(){
-let q=questions[cardIndex];
-flipped=!flipped;
-document.getElementById("flash").textContent=flipped?q.a[q.c]:q.q;
-}
-function nextCard(){
-cardIndex=(cardIndex+1)%questions.length;
-renderCard();
-}
-function previousCard(){
-cardIndex=(cardIndex-1+questions.length)%questions.length;
-renderCard();
-}
-function addQuestion(){
-let q=document.getElementById("newQ").value.trim();
-let a1=document.getElementById("a1").value.trim();
-let a2=document.getElementById("a2").value.trim();
-let a3=document.getElementById("a3").value.trim();
-let e=document.getElementById("explanation").value.trim();
-if(!q||!a1||!a2||!a3){
-document.getElementById("createFeedback").textContent="Compila tutti i campi delle domande e risposte.";
+
+$('generate').onclick=()=>{
+let t=$('notesText').value.trim();
+if(t.length<100){
+$('notesStatus').textContent='Inserisci almeno 100 caratteri di appunti.';
 return;
 }
-questions.push({q,a:[a1,a2,a3],c:0,e});
-save();
-["newQ","a1","a2","a3","explanation"].forEach(id=>document.getElementById(id).value="");
-document.getElementById("createFeedback").textContent="Domanda salvata correttamente!";
+notes=t;
+questions=makeQuestions(t);
+persist();
+$('notesStatus').textContent=questions.length?questions.length+' esercizi creati. Nota: sono domande automatiche basate sul testo, non generate da un modello AI.':'Non ho trovato frasi sufficientemente complete. Incolla appunti più estesi.';
+qi=0;
+ci=0;
+};
+
+$('pdfFile').onchange=async e=>{
+let file=e.target.files[0];
+if(!file)return;
+if(!file.name.toLowerCase().endsWith('.pdf')){
+$('pdfStatus').textContent='Seleziona un file PDF.';
+return;
 }
-updateStats();
-renderQuestion();
+$('pdfStatus').textContent='Lettura del PDF in corso...';
+try{
+if(!window.pdfjsLib){
+await new Promise((ok,no)=>{
+let s=document.createElement('script');
+s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+s.onload=ok;
+s.onerror=no;
+document.head.appendChild(s);
+});
+}
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+let out='';
+for(let p=1;p<=pdf.numPages;p++){
+let page=await pdf.getPage(p);
+let content=await page.getTextContent();
+out+=content.items.map(x=>x.str).join(' ')+'\n';
+}
+$('notesText').value=out;
+$('pdfStatus').textContent='PDF letto: '+pdf.numPages+' pagine. Controlla il testo e premi “Crea esercizi”.';
+}catch(err){
+$('pdfStatus').textContent='Non sono riuscito a leggere il PDF. Prova a copiare il testo e incollarlo negli appunti.';
+}
+};
+
+function renderQ(){
+if(!questions.length){
+$('question').textContent='Prima importa gli appunti e crea gli esercizi.';
+$('answers').innerHTML='';
+$('qCount').textContent='Nessuna domanda';
+$('nextQ').classList.add('hidden');
+return;
+}
+if(qi>=questions.length)qi=0;
+answered=false;
+let q=questions[qi];
+$('qCount').textContent='Domanda '+(qi+1)+' di '+questions.length;
+$('quizBar').style.width=((qi+1)/questions.length*100)+'%';
+$('question').textContent=q.q;
+$('feedback').textContent='';
+$('nextQ').classList.add('hidden');
+$('restart').classList.add('hidden');
+$('answers').innerHTML='';
+q.a.forEach((a,i)=>{
+let b=document.createElement('button');
+b.className='choice';
+b.textContent=a;
+b.onclick=()=>answer(i,b);
+$('answers').appendChild(b);
+});
+}
+
+function answer(i,button){
+if(answered)return;
+answered=true;
+let q=questions[qi];
+document.querySelectorAll('.choice').forEach((b,j)=>{
+b.disabled=true;
+if(j===q.c)b.classList.add('good');
+});
+if(i===q.c){
+xp+=10;
+correctTotal++;
+sessionCorrect++;
+$('feedback').textContent='Corretto! +10 XP. '+(q.explain||'');
+}else{
+button.classList.add('bad');
+$('feedback').textContent='Risposta non corretta. '+(q.explain||'');
+}
+persist();
+$('nextQ').classList.remove('hidden');
+if(qi===questions.length-1)$('nextQ').textContent='Termina quiz';
+}
+
+$('nextQ').onclick=()=>{
+if(qi<questions.length-1){
+qi++;
+renderQ();
+}else{
+$('question').textContent='Sessione completata! Risposte corrette: '+sessionCorrect+' su '+questions.length;
+$('answers').innerHTML='';
+$('feedback').textContent='XP e progressi salvati su questo dispositivo.';
+$('nextQ').classList.add('hidden');
+$('restart').classList.remove('hidden');
+}
+};
+
+$('restart').onclick=()=>{
+qi=0;
+sessionCorrect=0;
+renderQ();
+};
+
+function renderCard(){
+if(!questions.length){
+$('flash').textContent='Prima crea gli esercizi dai tuoi appunti.';
+$('cardCount').textContent='0 carte';
+return;
+}
+if(ci>=questions.length)ci=0;
+flipped=false;
+$('flash').textContent=questions[ci].front||questions[ci].q;
+$('cardCount').textContent='Carta '+(ci+1)+' di '+questions.length;
+}
+
+$('flash').onclick=()=>{
+if(!questions.length)return;
+flipped=!flipped;
+$('flash').textContent=flipped?(questions[ci].back||questions[ci].a[questions[ci].c]):(questions[ci].front||questions[ci].q);
+};
+
+$('nextCard').onclick=()=>{
+if(!questions.length)return;
+ci=(ci+1)%questions.length;
+renderCard();
+};
+
+$('prevCard').onclick=()=>{
+if(!questions.length)return;
+ci=(ci-1+questions.length)%questions.length;
+renderCard();
+};
+
+persist();
+renderQ();
+renderCard();
 </script>
 </body>
 </html>
